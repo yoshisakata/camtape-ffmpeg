@@ -73,11 +73,12 @@ every environment variable into that log.
 
 Nothing is deleted between runs.
 
-Note: built with the iOS 27 SDK, the device slices link
-`@rpath/libswiftCoreMedia.dylib` (Apple's Swift runtime in `/usr/lib/swift`;
-ld binds a few CoreMedia functions there for older deployment targets).
-An app using these frameworks needs `/usr/lib/swift` in its runpath search
-paths, which Xcode sets for apps that contain Swift.
+Note: the minimum iOS is 15.0, the same as CamTape (`--target=15.0`).
+With ffmpeg-kit's default (12.1), the iOS 27 SDK links CoreMedia as
+`@rpath/libswiftCoreMedia.dylib` (`$ld$previous` for iOS 7.0 to 12.2), and
+the app then stops at launch on iOS 26 and earlier ("Symbol not found" in
+libavcodec). That happened with `ffmpeg-n8.1.2-1`. `verify.sh` now fails if
+any framework links a `libswift*` library or has a minimum iOS other than 15.0.
 
 ### Building a modified version
 

@@ -54,15 +54,17 @@ for xcf in "$OUT"/*.xcframework; do
     plat="$(otool -l "$bin" | awk '/LC_BUILD_VERSION/{f=1} f&&/platform/{p=$2} f&&/minos/{print p" "$2; exit}')"
     [[ "$archs" == arm64 ]] || bad "$name $slice archs $archs"
     [[ "$id" == "@rpath/$name.framework/$name" ]] || bad "$name $slice id $id"
+    [[ "${plat##* }" == 15.0 ]] || echo "FAIL  $name $slice minimum iOS ${plat##* } (expected 15.0)"
     pass "$name $slice arm64 $id platform/minos $plat"
     # nothing outside the system and the other frameworks
     otool -L "$bin" | tail -n +2 | awk '{print $1}' | while read -r dep; do
       case "$dep" in
+        # FFmpeg has no Swift. A libswift* here means the SDK rewrote a system
+        # framework's install name for an old deployment target (CoreMedia ->
+        # @rpath/libswiftCoreMedia.dylib below iOS 12.2), which does not
+        # launch on iOS 26 and earlier.
+        *libswift*) echo "FAIL  $name $slice links $dep (Swift runtime; check the deployment target)" ;;
         /usr/lib/*|/System/Library/*|@rpath/lib*.framework/*|@rpath/ffmpegkit.framework/*) ;;
-        # Apple's Swift runtime (/usr/lib/swift). With the iOS 27 SDK and an
-        # older deployment target, ld binds some CoreMedia functions through
-        # libswiftCoreMedia. The app must have /usr/lib/swift in its rpath.
-        @rpath/libswiftCoreMedia.dylib) echo "NOTE  $name $slice links $dep (app needs /usr/lib/swift in rpath)" ;;
         *) echo "FAIL  $name $slice links $dep" ;;
       esac
     done

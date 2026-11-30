@@ -48,7 +48,12 @@ KIT="$WORK/ffmpeg-kit"
 #  - FreeType + HarfBuzz for drawtext (the date stamp). No fontconfig:
 #    CamTape always passes a font file.
 #  - No --enable-gpl and no GPL libraries: the result is LGPL v3.
+#  - Minimum iOS 15.0, the same as the app. With ffmpeg-kit's default
+#    (12.1) the iOS 27 SDK links CoreMedia as @rpath/libswiftCoreMedia.dylib
+#    ($ld$previous for 7.0-12.2), and the app then fails to launch on
+#    iOS 26 and earlier ("Symbol not found" in libavcodec).
 IOS_SH_OPTIONS=(
+  --target=15.0
   --disable-armv7 --disable-armv7s --disable-arm64e
   --disable-i386 --disable-x86-64
   --disable-arm64-mac-catalyst --disable-x86-64-mac-catalyst
